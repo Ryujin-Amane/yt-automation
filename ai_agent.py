@@ -13,6 +13,7 @@ import time
 
 from groq import Groq
 from google import genai
+from google.genai import types
 from pydantic import BaseModel
 
 import config
@@ -34,7 +35,11 @@ def _get_gemini_client():
     if not config.GEMINI_API_KEY:
         log.error("❌ No GEMINI_API_KEY configured! Set it in your .env file.")
         return None
-    return genai.Client(api_key=config.GEMINI_API_KEY)
+    # Force api_version='v1beta' so structured JSON mode with response_schema works cleanly
+    return genai.Client(
+        api_key=config.GEMINI_API_KEY,
+        http_options=types.HttpOptions(api_version="v1beta"),
+    )
 
 
 # ── Output schema ────────────────────────────────────────────────────────────
