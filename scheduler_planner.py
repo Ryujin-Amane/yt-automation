@@ -136,10 +136,10 @@ def get_upcoming_publish_slots(
     except Exception:
         booked_slots = set()
 
-    # Build potential slots for the upcoming 14 days
+    # Build potential slots for today + tomorrow only (fresh daily uploads)
     potential_slots = []
 
-    for day_offset in range(14):
+    for day_offset in range(2):
         candidate_date = (now_local + timedelta(days=day_offset)).date()
         day_name = WEEKDAY_NAMES[candidate_date.weekday()].lower()
 
@@ -213,18 +213,8 @@ def get_upcoming_publish_slots(
         }]
 
     if strategy == "peak_priority":
-        # Group by score/priority within the next 7 days first
-        within_week = [s for s in potential_slots if (s["datetime"] - now_local).days <= 7]
-        beyond_week = [s for s in potential_slots if (s["datetime"] - now_local).days > 7]
-
-        sorted_within = sorted(within_week, key=lambda s: s["score"], reverse=True)
-        chosen = sorted_within[:count]
-
-        if len(chosen) < count:
-            needed = count - len(chosen)
-            sorted_beyond = sorted(beyond_week, key=lambda s: s["score"], reverse=True)
-            chosen.extend(sorted_beyond[:needed])
-
+        # Sort by activity score (highest first), then chronologically
+        chosen = sorted(potential_slots, key=lambda s: (-s["score"], s["datetime"]))[:count]
         # Always return in chronological order
         chosen = sorted(chosen, key=lambda s: s["datetime"])
     else:

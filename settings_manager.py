@@ -19,10 +19,10 @@ STATE_KEY = "settings"
 _lock = threading.RLock()
 
 DEFAULT_SETTINGS = {
-    "check_interval_minutes": 60,
-    "max_uploads_per_channel": 10,
-    "uploads_per_channel_per_run": 1,
-    "video_max_age_hours": 12,
+    "check_interval_minutes": 30,       # check every 30 min for fresh videos
+    "max_uploads_per_channel": 20,      # allow up to 20 total uploads per channel
+    "uploads_per_channel_per_run": 3,   # upload 3 videos per run per channel
+    "video_max_age_hours": 24,          # accept videos up to 24h old
     "max_short_duration_seconds": 60,
     "custom_hashtags": "#shorts #viral #trending #fyp",
     "ai_primary_provider": "gemini",
@@ -32,14 +32,6 @@ DEFAULT_SETTINGS = {
     "proxy_mode": "auto",
     "proxy_urls": [],
     "channel_settings": {},
-    # Legacy FFmpeg fields kept so old dashboards/settings files don't break.
-    # They are ignored in Zero-FFmpeg mode.
-    "speed_factor": 1.05,
-    "zoom_percent": 1.02,
-    "saturation_boost": 1.1,
-    "contrast_boost": 1.05,
-    "color_profile": "none",
-    "video_preset": "none",
 }
 
 

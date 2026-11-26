@@ -644,10 +644,8 @@ def _do_upload(video: dict, channel: int):
     publish_utc = None
 
     seo_data = ai_agent.optimize_video_seo(
-        caption,
-        author,
-        video_path=processed_path,
-        cover_url=video.get("cover", ""),
+        tiktok_caption=caption,
+        tiktok_author=author,
         channel=channel,
     )
     if seo_data:

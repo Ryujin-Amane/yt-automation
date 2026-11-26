@@ -1,13 +1,12 @@
 """
-Weekly Batch Orchestrator — schedules 1 video per channel per day for 7 days.
+Daily Batch Orchestrator — uploads fresh videos every day across all channels.
 
-Fetches fresh videos from monitored TikTok accounts, processes them through
-the anti-reused-content filter and Live RAG AI SEO agent, and schedules them
-on your YouTube channels at peak viewer times using YouTube's native scheduler.
+Fetches fresh TikTok videos, generates caption-only AI SEO metadata,
+and schedules uploads at today's peak viewer times on YouTube.
 
 Usage:
-    python run_batch.py                         # 7 days × 4 channels = 28 videos
-    python run_batch.py --max-per-channel 3     # 3 days only
+    python run_batch.py                         # auto: today's fresh videos
+    python run_batch.py --max-per-channel 5     # limit 5 per channel
     python run_batch.py --channels 1,2,3,4
     python run_batch.py --dry-run
 """
@@ -38,7 +37,7 @@ log = logging.getLogger("batch_runner")
 
 def run_batch(
     channels: list[int] | None = None,
-    max_per_channel: int = 7,
+    max_per_channel: int = 20,
     per_day: int | None = None,
     dry_run: bool = False,
 ):
@@ -189,23 +188,21 @@ def run_batch(
                 log.error(f"Failed to download video {vid_id}, skipping")
                 continue
 
-            # Process with FFmpeg
+            # Comment kept for context — process_video just validates the MP4 (zero FFmpeg)
             processed = video_processor.process_video(downloaded, vid_id)
             if not processed:
                 log.error(f"Failed to process video {vid_id}, skipping")
                 video_processor.cleanup_files(downloaded)
                 continue
 
-            # AI SEO Optimization
+            # AI SEO Optimization (caption-only — fast single call)
             seo_title = caption
             seo_description = ""
             seo_hashtags = ""
             try:
                 seo_data = ai_agent.optimize_video_seo(
-                    caption,
-                    author,
-                    video_path=processed,
-                    cover_url=video.get("cover", ""),
+                    tiktok_caption=caption,
+                    tiktok_author=author,
                     channel=ch,
                     candidate_slots=[slot],
                 )
@@ -273,12 +270,12 @@ def run_batch(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Weekly Batch Scheduler — 1 video/channel/day for 7 days")
+    parser = argparse.ArgumentParser(description="Daily Batch Uploader — fresh videos every day")
     parser.add_argument(
         "--max-per-channel",
         type=int,
-        default=7,
-        help="Number of days to schedule per channel (default: 7 = one full week)",
+        default=20,
+        help="Max videos per channel per run (default: 20)",
     )
     parser.add_argument(
         "--per-day",
